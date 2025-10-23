@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafio das Figuras — Jogo Educativo</title>
+<style>
+:root{
+  --accent:#0b6ef6;
+  --bg:#f0f6ff;
+  --card:#ffffff;
+  --muted:#555;
+  --success:#4caf50;
+  --error:#f44336;
+  --shadow:0 8px 20px rgba(0,0,0,0.08);
+}
+body{
+  margin:0;
+  font-family: 'Inter', sans-serif;
+  background:var(--bg);
+  color:#111;
+}
+.container{
+  max-width:980px;
+  margin:0 auto;
+  padding:20px;
+}
+header{
+  text-align:center;
+  margin-bottom:20px;
+}
+header h1{
+  font-size:2rem;
+  margin-bottom:5px;
+  color:var(--accent);
+}
+header p{
+  color:var(--muted);
+  margin-top:0;
+}
+.card{
+  background:var(--card);
+  padding:20px;
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  margin-bottom:20px;
+  transition:all 0.3s ease;
+}
+.card:hover{
+  transform:translateY(-3px);
+}
+button{
+  background:var(--accent);
+  border:none;
+  color:#fff;
+  padding:10px 16px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:600;
+  transition:background 0.3s ease;
+}
+button:hover{
+  background:#095ec2;
+}
+button.ghost{
+  background:transparent;
+  border:2px solid var(--accent);
+  color:var(--accent);
+}
+input[type=number]{
+  padding:8px;
+  border-radius:8px;
+  border:1px solid #ddd;
+  width:140px;
+}
+select{
+  padding:8px;
+  border-radius:8px;
+  border:1px solid #ddd;
+}
+.controls{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+.game-area{
+  min-height:300px;
+}
+.img-row{
+  display:flex;
+  gap:8px;
+  margin-top:10px;
+}
+.img-row img{
+  width:48%;
+  height:120px;
+  object-fit:cover;
+  border-radius:8px;
+  border:1px solid #ddd;
+}
+.feedback{
+  margin-top:12px;
+  font-weight:600;
+  font-size:1rem;
+  transition:all 0.3s ease;
+}
+.score{
+  font-size:1.8rem;
+  color:var(--accent);
+}
+footer{
+  text-align:center;
+  font-size:0.85rem;
+  color:var(--muted);
+  margin-top:30px;
+}
+@media(max-width:880px){
+  .img-row{
+    flex-direction:column;
+  }
+  .img-row img{
+    width:100%;
+  }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Desafio das Figuras</h1>
+    <p>Área, Volume, Área Lateral e Total — Teste seus conhecimentos!</p>
+  </header>
+
+  <section class="card game-area" id="gameCard">
+    <div id="intro">
+      <p>Bem-vindo! Responda questões sobre figuras geométricas e acumule pontos.</p>
+      <div class="controls">
+        <button id="startBtn">Começar Jogo</button>
+        <button id="practiceBtn" class="ghost">Praticar</button>
+        <select id="difficulty">
+          <option value="easy">Fácil</option>
+          <option value="medium">Médio</option>
+          <option value="hard">Difícil</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="questionArea" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div>
+          <div class="question" id="questionText">Pergunta</div>
+          <div class="small" id="questionSub">Tipo: área / volume</div>
+        </div>
+        <div style="text-align:right">
+          <div class="small">Tempo: <span id="timer">--:--</span></div>
+          <div class="small">Pontuação: <span class="score" id="score">0</span></div>
+        </div>
+      </div>
+
+      <div class="img-row">
+        <img src="https://images.unsplash.com/photo-1542089363-4b9f3d0f7d90?auto=format&fit=crop&w=800&q=60" alt="figura A"/>
+        <img src="https://images.unsplash.com/photo-1527515637460-1b0b8f80f6c3?auto=format&fit=crop&w=800&q=60" alt="figura B"/>
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:12px;align-items:center">
+        <label>Resposta:</label>
+        <input id="answerInput" type="number" placeholder="insira número" step="any" />
+        <select id="units"><option>cm²</option><option>m²</option><option>cm³</option><option>m³</option></select>
+        <button id="submitAns">Enviar</button>
+        <button id="skipBtn" class="ghost">Pular</button>
+      </div>
+
+      <div id="feedback" class="feedback"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Fórmulas úteis</h3>
+    <ul class="small">
+      <li>Quadrado: A = lado²</li>
+      <li>Retângulo: A = base × altura</li>
+      <li>Triângulo: A = (base × altura)/2</li>
+      <li>Círculo: A = π × r²</li>
+      <li>Cubo: V = lado³</li>
+      <li>Cilindro: V = π × r² × h</li>
+      <li>Área total cilindro: 2πr(h + r)</li>
+    </ul>
+  </section>
+</div>
+
+<footer>© 2025 — Desafio das Figuras • Educação Matemática</footer>
+
+<script>
+const shapes = [
+  {type:'retângulo', gen:()=>{let b=r(4,12),h=r(3,10);return {q:`Área do retângulo com base ${b}cm e altura ${h}cm`,a:b*h,u:'cm²'}}},
+  {type:'quadrado', gen:()=>{let l=r(3,10);return {q:`Área do quadrado com lado ${l}cm`,a:l*l,u:'cm²'}}},
+  {type:'triângulo', gen:()=>{let b=r(5,14),h=r(4,10);return {q:`Área do triângulo base ${b}cm e altura ${h}cm`,a:(b*h)/2,u:'cm²'}}},
+  {type:'círculo', gen:()=>{let rad=r(2,7);return {q:`Área do círculo de raio ${rad}cm (π=3.14)`,a:3.14*rad*rad,u:'cm²'}}},
+  {type:'cubo', gen:()=>{let l=r(2,6);return {q:`Volume do cubo aresta ${l}cm`,a:l*l*l,u:'cm³'}}},
+  {type:'cilindro', gen:()=>{let rad=r(2,5),h=r(4,10);return {q:`Volume do cilindro r=${rad}cm, h=${h}cm (π=3.14)`,a:3.14*rad*rad*h,u:'cm³'}}}
+];
+let current,score=0,timer,sec=0,practice=false,countQ=0,totalQ=20;
+function r(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+
+function nextQ(){
+  if(!practice && countQ>=totalQ){
+    showResult();
+    return;
+  }
+  current=shapes[r(0,shapes.length-1)].gen();
+  document.getElementById('questionText').innerText=current.q;
+  document.getElementById('questionSub').innerText='Tipo: '+current.u;
+  document.getElementById('answerInput').value='';
+  document.getElementById('feedback').innerText='';
+  if(!practice){sec=60;tick();}
+  if(!practice) countQ++;
+}
+
+function tick(){
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    sec--;
+    document.getElementById('timer').innerText='00:'+String(sec).padStart(2,'0');
+    if(sec<=0){
+      clearInterval(timer);
+      document.getElementById('feedback').innerText='Tempo esgotado! Resposta: '+current.a.toFixed(2)+current.u;
+      setTimeout(nextQ,1500);
+    }
+  },1000);
+}
+
+function startGame(mode){
+  practice=(mode==='practice');
+  document.getElementById('intro').style.display='none';
+  document.getElementById('questionArea').style.display='block';
+  score=0;countQ=0;
+  document.getElementById('score').innerText=score;
+  nextQ();
+}
+
+function submitAns(){
+  let v=parseFloat(document.getElementById('answerInput').value);
+  if(isNaN(v)) return;
+  clearInterval(timer);
+  let diff=Math.abs(v-current.a);
+  let feedbackEl=document.getElementById('feedback');
+  if(diff<=Math.max(0.5,current.a*0.02)){
+    score+=10;
+    feedbackEl.style.color='var(--success)';
+    feedbackEl.innerText='✅ Correto! +10 pontos';
+  } else {
+    feedbackEl.style.color='var(--error)';
+    feedbackEl.innerText='❌ Errado. Resp: '+current.a.toFixed(2)+current.u;
+  }
+  document.getElementById('score').innerText=score;
+  setTimeout(nextQ,1200);
+}
+
+function showResult(){
+  document.getElementById('questionArea').innerHTML=`
+    <h2>🎉 Jogo Finalizado!</h2>
+    <p>Sua pontuação: <strong>${score}</strong></p>
+    <p>${score>=150 ? 'Parabéns, você dominou as figuras geométricas!' : 'Continue praticando para melhorar!'}</p>
+    <button id="restartBtn">Jogar Novamente</button>
+  `;
+  document.getElementById('restartBtn').onclick=()=>location.reload();
+}
+
+document.getElementById('startBtn').onclick=()=>startGame('start');
+document.getElementById('practiceBtn').onclick=()=>startGame('practice');
+document.getElementById('submitAns').onclick=submitAns;
+document.getElementById('skipBtn').onclick=nextQ;
+</script>
